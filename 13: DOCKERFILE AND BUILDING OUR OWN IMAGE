@@ -1,0 +1,419 @@
+##################################################################
+          CHAPTER 13: DOCKERFILE AND BUILDING OUR OWN IMAGE
+##################################################################
+
+TABLE OF CONTENTS
+  13.1  What is a Dockerfile
+  13.2  The Flow: Dockerfile -> Image -> Container
+  13.3  Dockerfile Instructions
+  13.4  RUN vs CMD
+  13.5  Hands-on: Build a Python Image (done on AWS EC2)
+  13.6  What Happened During the Build
+  13.7  Image Layers and Cache
+  13.8  Why We Do All This (Use Cases)
+  13.9  Practice Example: Flask Web App
+  13.10 .dockerignore
+  13.11 Best Practices
+  13.12 Common Errors and Fixes
+  13.13 Quick Revision Questions
+
+
+==================================================================
+13.1 WHAT IS A DOCKERFILE
+==================================================================
+
+Definition:
+  A Dockerfile is a text file with step-by-step instructions to
+  build a Docker image.
+
+Definition:
+  docker build is the command that reads a Dockerfile and creates
+  an image from it.
+
+Real-life example:
+  A Dockerfile is like an instruction card in a pizza shop.
+  Any worker who follows the card makes exactly the same pizza.
+  In the same way, Docker follows the Dockerfile and builds
+  exactly the same image on any machine.
+
+Key points:
+  - The file name must be exactly "Dockerfile"
+    (capital D, no extension).
+  - Each line is an instruction: a CAPITAL WORD followed by its
+    value.
+  - Docker runs the instructions from top to bottom.
+
+
+==================================================================
+13.2 THE FLOW: DOCKERFILE -> IMAGE -> CONTAINER
+==================================================================
+
+  Dockerfile  --(docker build)-->  Image  --(docker run)-->  Container
+  (instructions)                  (read-only package)      (running copy)
+
+  - Dockerfile : the recipe card
+  - Image      : the packed box made from the recipe
+  - Container  : the running copy of the image
+
+It is not necessary to write a Dockerfile every time. We can also
+pull ready-made images (nginx, ubuntu, python) from Docker Hub.
+We write a Dockerfile when we want to package our OWN application.
+
+
+==================================================================
+13.3 DOCKERFILE INSTRUCTIONS
+==================================================================
+
+| Instruction | Meaning                                              |
+|-------------|------------------------------------------------------|
+| FROM        | Base image to start from                             |
+| WORKDIR     | Working folder inside the container                  |
+| COPY        | Copy files from our system into the image            |
+| RUN         | Run a command while BUILDING the image               |
+| CMD         | Command that runs when the container STARTS          |
+| EXPOSE      | Documents the port the app uses (only a note)        |
+| ENV         | Set an environment variable                          |
+| ENTRYPOINT  | Fixed main program of the container (CMD becomes its |
+|             | default arguments)                                   |
+
+The 5 most used instructions:
+  FROM -> WORKDIR -> COPY -> RUN -> CMD
+
+Notes:
+  - FROM is usually the first instruction.
+  - Image name format is  name:tag
+      python:3.12-slim
+        python = image name
+        3.12   = version (tag)
+        slim   = smaller version of the image
+  - If no tag is given, Docker uses "latest".
+  - EXPOSE does not open the port. The port is opened only by
+    "-p" in docker run.
+  - CMD is written in exec form (JSON array with double quotes):
+      CMD ["python", "app.py"]
+
+
+==================================================================
+13.4 RUN vs CMD
+==================================================================
+
+| Point           | RUN                          | CMD                          |
+|-----------------|------------------------------|------------------------------|
+| When it runs    | While building the image     | When the container starts    |
+| How many times  | Once (result saved in image) | Every time a container starts|
+| How many allowed| Many                         | Only one (last one is used)  |
+| Typical use     | Install packages             | Start the application        |
+
+Example:
+  RUN pip install flask        -> installs Flask during build
+  CMD ["python", "app.py"]     -> starts the app at container start
+
+
+==================================================================
+13.5 HANDS-ON: BUILD A PYTHON IMAGE (DONE ON AWS EC2)
+==================================================================
+
+Goal:
+  Pack a small Python script into a Docker image so that it runs on
+  any machine without installing Python on that machine.
+
+Step 1: Create a project folder
+    mkdir pyapp
+    cd pyapp
+
+  This folder is called the "build context". Docker can copy
+  only files from this folder into the image.
+
+Step 2: Create the application file
+    nano app.py
+
+  Content:
+    print("Hello from my Python Docker image!")
+
+  Save in nano:  Ctrl + O, Enter, then Ctrl + X
+
+Step 3: Create the Dockerfile
+    nano Dockerfile
+
+  Content:
+    FROM python:3.12-slim
+    WORKDIR /app
+    COPY app.py .
+    CMD ["python", "app.py"]
+
+  Note: if the nano title shows "Dockerfile *", the file is not
+  saved yet. Save it first (Ctrl + O, Enter, Ctrl + X).
+
+Line by line meaning:
+  FROM python:3.12-slim
+      Start from the small Python 3.12 image. Our server did not
+      have Python, but this image has it inside.
+  WORKDIR /app
+      Create the /app folder inside the container and work there.
+  COPY app.py .
+      Copy app.py from our server into /app of the image
+      (the dot means the current working folder in the image).
+  CMD ["python", "app.py"]
+      When a container starts, run "python app.py".
+
+Step 4: Build the image
+    docker build -t mypython .
+
+    docker build   -> build an image from the Dockerfile
+    -t mypython    -> give the image the name (tag) "mypython"
+    .              -> the Dockerfile is in the current folder
+                      (do not forget this dot)
+
+Step 5: Check the image
+    docker images
+  The list shows mypython.
+
+Step 6: Run a container from the image
+    docker run mypython
+  Output:
+    Hello from my Python Docker image!
+
+Step 7: Check containers
+    docker ps       -> empty, because the container already exited
+    docker ps -a    -> shows the container with status Exited (0)
+
+Why docker ps is empty:
+  The script prints one line and finishes. A container stays alive
+  only while its main process is running. So it exits immediately,
+  like hello-world.
+
+Exited (0) means the program finished successfully without error.
+
+Container name:
+  We did not use --name, so Docker gave a random name
+  (for example: jolly_hopper).
+  Every "docker run" creates a NEW container.
+
+
+==================================================================
+13.6 WHAT HAPPENED DURING THE BUILD
+==================================================================
+
+The build output showed Step 1/4 to Step 4/4. These are the 4
+lines of our Dockerfile.
+
+Step 1/4 : FROM python:3.12-slim
+  Docker looked for the python:3.12-slim image on the server.
+  It was not found, so Docker pulled it from Docker Hub.
+  The download came in several "layers".
+
+Step 2/4 : WORKDIR /app
+  Docker started a temporary container, created /app, and then
+  removed the temporary container ("Removed intermediate
+  container"). The result is saved as a new layer.
+
+Step 3/4 : COPY app.py .
+  app.py was copied into the image. A new layer is created.
+
+Step 4/4 : CMD ["python", "app.py"]
+  Docker only records that this command must run when a container
+  starts. It does not run the script during the build.
+
+Last lines:
+  Successfully built <image id>
+  Successfully tagged mypython:latest
+  The image is ready.
+
+Warning seen in the output:
+  "DEPRECATED: The legacy builder is deprecated ..."
+  This means Docker used its old build system (the docker.io
+  package does not include buildx). It is harmless. The image is
+  built correctly. To remove the warning, install the buildx
+  plugin.
+
+Images list after the build:
+  hello-world       about 10 kB   (pulled earlier)
+  mypython          about 177 MB  (built by us)
+  nginx             about 243 MB  (pulled earlier)
+  python:3.12-slim  about 179 MB  (base image, pulled during build)
+
+  mypython and python:3.12-slim have almost the same size because
+  we only added one tiny file on top of the base image.
+
+
+==================================================================
+13.7 IMAGE LAYERS AND CACHE
+==================================================================
+
+  - Every instruction in a Dockerfile creates one layer.
+  - An image is a stack of read-only layers.
+  - Docker caches layers. If an instruction and its input did not
+    change, Docker reuses the cached layer, so the build is fast.
+  - If one layer changes, all layers AFTER it are rebuilt.
+
+Rule:
+  Put things that change rarely (dependencies) at the TOP.
+  Put things that change often (our code) at the BOTTOM.
+
+Example of good order:
+    COPY requirements.txt .
+    RUN pip install -r requirements.txt
+    COPY . .
+  If only the code changes, the slow pip install layer comes
+  from the cache.
+
+To see the layers of an image:
+    docker history mypython
+
+
+==================================================================
+13.8 WHY WE DO ALL THIS (USE CASES)
+==================================================================
+
+We never installed Python on the AWS server, but the script still
+ran, because Python was inside the image.
+
+Without Docker, to run an app on a new server we must:
+  1. Install Python
+  2. Find the correct version
+  3. Install libraries
+  4. Do the settings
+  5. Still risk "it works on my laptop but not here"
+
+With Docker:
+  1. Install Docker (once)
+  2. docker run <image>
+  3. The same result everywhere
+
+Use cases:
+  - Team work     : every developer gets the same environment
+  - Deployment    : the image tested on a laptop runs the same
+                    on AWS
+  - New server    : install Docker and run the image
+  - Many versions : apps needing Python 3.9 and 3.12 can run on
+                    one server
+  - Sharing       : push the image to Docker Hub or any registry
+  - CI/CD         : tools like Jenkins or GitHub Actions build
+                    images automatically and deploy them
+
+
+==================================================================
+13.9 PRACTICE EXAMPLE: FLASK WEB APP (FOR PRACTICE)
+==================================================================
+
+This app keeps running like a server and can be opened in a
+browser.
+
+Folder:
+    mkdir flaskapp
+    cd flaskapp
+
+app.py:
+    from flask import Flask
+    app = Flask(__name__)
+
+    @app.route("/")
+    def home():
+        return "Hello from Flask running in Docker!"
+
+    if __name__ == "__main__":
+        app.run(host="0.0.0.0", port=5000)
+
+  host="0.0.0.0" is required. Without it the app cannot be
+  reached from outside the container.
+
+requirements.txt:
+    flask
+
+Dockerfile:
+    FROM python:3.12-slim
+    WORKDIR /app
+    COPY requirements.txt .
+    RUN pip install --no-cache-dir -r requirements.txt
+    COPY . .
+    EXPOSE 5000
+    CMD ["python", "app.py"]
+
+Build and run:
+    docker build -t myflask .
+    docker run -d -p 5000:5000 --name flaskapp myflask
+    docker ps
+
+On AWS:
+  Add an inbound rule in the Security Group:
+  Type Custom TCP, Port 5000, Source Anywhere-IPv4 (or My IP).
+
+Open in the browser:
+    http://<public-ip>:5000
+
+After changing the code:
+    docker rm -f flaskapp
+    docker build -t myflask .
+    docker run -d -p 5000:5000 --name flaskapp myflask
+
+
+==================================================================
+13.10 .dockerignore
+==================================================================
+
+  - Works like .gitignore.
+  - Files listed in it are NOT copied into the image.
+  - Keeps the image small and avoids copying secrets.
+
+Example .dockerignore:
+    __pycache__
+    *.pyc
+    .git
+    *.pem
+    .env
+
+
+==================================================================
+13.11 BEST PRACTICES
+==================================================================
+
+  1. Use small base images (python:3.12-slim, alpine).
+  2. Use a specific version tag, not "latest".
+  3. Put dependencies first and code last (layer cache).
+  4. Create a .dockerignore file.
+  5. Never write passwords or secrets in a Dockerfile.
+  6. One container should do one job.
+
+
+==================================================================
+13.12 COMMON ERRORS AND FIXES
+==================================================================
+
+| Error / Problem                         | Reason and Fix                                   |
+|-----------------------------------------|--------------------------------------------------|
+| failed to read dockerfile               | File name must be exactly "Dockerfile", and we   |
+|                                         | must be in the correct folder. Also check that   |
+|                                         | the file was saved                               |
+| docker build requires exactly 1 argument| The "." at the end of the build command is       |
+|                                         | missing                                          |
+| COPY failed: file not found             | The file is not in the build folder, or it is    |
+|                                         | listed in .dockerignore                          |
+| permission denied ... docker.sock       | Add the user to the docker group or use sudo     |
+| App runs but browser cannot open it     | Missing host="0.0.0.0", missing -p, or port not  |
+|                                         | open in the Security Group                       |
+| port is already allocated               | Another container uses that port. Remove it with |
+|                                         | docker rm -f <name>                              |
+| Old output after changing code          | Build the image again and start a new container  |
+
+
+==================================================================
+13.13 QUICK REVISION QUESTIONS
+==================================================================
+
+Q1. What does FROM do?
+A1. It sets the base image from which our image is built.
+
+Q2. What is the difference between RUN and CMD?
+A2. RUN executes during image build (once). CMD executes when the
+    container starts.
+
+Q3. Why was docker ps empty although the container ran?
+A3. The script finished quickly, so the container exited. docker ps
+    shows only running containers. Use docker ps -a to see it.
+
+Q4. Why do we put "." at the end of docker build?
+A4. It tells Docker that the build context (and Dockerfile) is the
+    current folder.
+
+Q5. What is a layer?
+A5. The result of one Dockerfile instruction. 

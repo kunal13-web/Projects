@@ -1,0 +1,24 @@
+==================================================================
+CHAPTER 5: DOCKER CONTAINERS
+==================================================================
+
+Definition:
+  A Docker container is a running copy of an image.
+
+Key Points:
+  - A container can start, stop, run and be deleted.
+  - Many containers can be created and run from a single image.
+  - Deleting a container does not delete the image.
+  - A container stays alive only as long as its main program is
+    running.
+
+Image vs Container
+------------------
+| Point            | Image                  | Container          |
+|------------------|------------------------|--------------------|
+| Real-life example| Recipe                 | Cake               |
+| State            | Just a file (sleeping) | Running (alive)    |
+| Can change?      | No (read-only)         | Yes, while running |
+| Count            | One                    | Many from one image|
+
+

@@ -1,0 +1,21 @@
+##################################################################
+                      DOCKER NOTES (BEGINNER LEVEL)
+##################################################################
+Topics: Basics, Architecture, Images, Containers, Registry,
+        Installation on AWS, Hands-on, Dockerfile, Cheat Sheet
+
+TABLE OF CONTENTS
+  Chapter 1  : What is Docker and Why We Need It
+  Chapter 2  : Virtualization vs Containerization
+  Chapter 3  : Docker Architecture
+  Chapter 4  : Docker Images
+  Chapter 5  : Docker Containers
+  Chapter 6  : Docker Registry and Pulling Images
+  Chapter 7  : Installing Docker (Local and AWS)
+  Chapter 8  : Verify Docker and Fix Permission Error
+  Chapter 9  : Hands-on Exercises
+  Chapter 10 : Dockerfile and docker build
+  Chapter 11 : Command Cheat Sheet
+  Chapter 12 : Common Errors and Fixes
+
+

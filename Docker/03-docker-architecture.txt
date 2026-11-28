@@ -1,0 +1,65 @@
+==================================================================
+CHAPTER 3: DOCKER ARCHITECTURE
+==================================================================
+
+Docker has 3 main parts:
+  (i)   Docker Client
+  (ii)  Docker Host (with Docker Daemon / Engine)
+  (iii) Docker Registry
+
+3.1 Docker Client
+-----------------
+This is where we write commands.
+Three main commands:
+  docker build -> Build a new image (from a Dockerfile)
+  docker pull  -> Download an existing image from the internet
+  docker run   -> Run a container from an image
+
+As soon as we type a command and press Enter, the client sends it
+to the Docker Host using the REST API.
+
+3.2 Docker Host and Docker Daemon (Engine)
+------------------------------------------
+Docker Host = the machine where Docker is installed and running.
+Docker Daemon (dockerd) = the background program on the host that
+receives requests from the client and does the real work. It
+manages images and containers.
+
+The host stores two things:
+  - Images folder     (downloaded or built images)
+  - Containers section (running or stopped containers)
+
+3.3 Docker Registry
+-------------------
+A cloud storage where images are kept (see Chapter 6).
+Example: Docker Hub.
+
+3.4 Architecture Diagram
+------------------------
+
+  DOCKER CLIENT            DOCKER HOST                 DOCKER REGISTRY
+                      +------------------------+       (Docker Hub)
+  docker build ---->  |    DOCKER DAEMON       |    +----------------+
+  docker pull  ---->  |                        |<-->|  ubuntu        |
+  docker run   ---->  |  [Images]  [Containers]|    |  nginx         |
+      (REST API)      +------------------------+    |  python, mysql |
+                                                    +----------------+
+
+3.5 What Happens Internally
+---------------------------
+CASE A: docker run <image>
+  1. The daemon first checks the local images folder to see
+     whether the image is available.
+  2. If it exists, the daemon creates a container from that image
+     and starts it in the containers section.
+  3. If it does NOT exist locally, the daemon pulls it from the
+     registry first, then creates and starts the container.
+
+CASE B: docker pull <image>   (example: docker pull ubuntu)
+  1. The daemon goes to the Docker Registry and checks the
+     registry for the ubuntu image.
+  2. It downloads the image and saves it in the images folder on
+     the Docker Host.
+  (Images are stored at /var/lib/docker on Linux.)
+
+

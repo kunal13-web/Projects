@@ -1,0 +1,58 @@
+==================================================================
+CHAPTER 7: INSTALLING DOCKER (LOCAL AND AWS)
+==================================================================
+
+7.1 Local System
+----------------
+Open Chrome -> Download Docker Desktop -> Install.
+(On Windows, Docker Desktop uses WSL2 in the background.)
+
+7.2 AWS EC2 Instance (Ubuntu)
+-----------------------------
+Step 1: Create the instance
+  1. AWS Console -> EC2 -> Launch/Create instance
+  2. Select OS: Ubuntu
+  3. Select instance type (a free tier eligible type)
+  4. Create a key pair (type: .pem) and download it
+  5. Network settings: activate SSH traffic (port 22)
+  6. Configure storage (8 GB or 15 GB is enough)
+  7. Launch instance
+
+Step 2: Connect to the instance
+Wait until the instance is in "Running" state and status checks
+pass (2/2). Click "Connect". There are 2 ways:
+
+  Option A: Web browser (EC2 Instance Connect) - EASIEST
+    - Does not need a pem file, PowerShell or any permission.
+    - Click Connect and a terminal opens in the browser.
+
+  Option B: SSH client (PowerShell on Windows)
+    1. Open PowerShell and go to the folder with the pem file:
+         cd $HOME\Downloads
+    2. Check that the pem file is available:
+         dir docker-instance.pem
+       (docker-instance.pem = name of our pem file)
+    3. Fix the permission of the pem file (Windows version of
+       chmod 400). Needed only the first time:
+         icacls .\docker-instance.pem /inheritance:r
+         icacls .\docker-instance.pem /grant:r "$($env:USERNAME):(R)"
+    4. Copy the command from the "SSH client" tab of the AWS
+       console and run it:
+         ssh -i "docker-instance.pem" ubuntu@<public-dns>
+    5. Type "yes" when it asks about the host key.
+
+Step 3: Update the system (do this first after connecting)
+  sudo apt-get update
+
+Step 4: Install Docker
+  sudo apt-get install docker.io -y
+
+Step 5: Start Docker and keep it running after reboot
+  sudo systemctl enable --now docker
+
+Extra Notes:
+  - The public IP changes when the instance is stopped and started.
+  - Stop the instance when not in use to save cost.
+  - Never share or upload the .pem file anywhere (not even GitHub).
+
+

@@ -1,0 +1,41 @@
+==================================================================
+CHAPTER 2: VIRTUALIZATION VS CONTAINERIZATION
+==================================================================
+
+Virtualization uses Virtual Machines (VMs).
+Containerization uses containers (tools: Docker, Podman, containerd).
+
+  Virtualization (VMs)
+  --------------------
+  - Uses a Hypervisor. A hypervisor is a tool that allocates RAM,
+    storage, disk and vCPUs from our operating system and runs a
+    guest OS on top of it.
+  - Every VM has its own full OS.
+  - Because of this, VMs are heavy and can create load on the
+    system.
+  - Examples of hypervisors: VMware, VirtualBox, Hyper-V, KVM.
+
+  Containerization (Containers)
+  -----------------------------
+  - Uses a tool called Docker Engine.
+  - Containers do not have their own full OS. They share the
+    kernel of the host OS.
+  - Because of this, containers are lightweight and start fast.
+
+Comparison Table
+----------------
+| Point         | Virtual Machine   | Container            |
+|---------------|-------------------|----------------------|
+| Own OS        | Yes (full OS)     | No (shares host)     |
+| Size          | GBs (heavy)       | MBs (light)          |
+| Startup time  | Minutes           | Seconds              |
+| Isolation     | Strong            | Good (process level) |
+| Tool          | Hypervisor        | Docker Engine        |
+
+Extra Notes:
+  - Docker on Windows/Mac runs a small Linux VM in the background
+    (for example WSL2), because containers need a Linux kernel.
+  - Container isolation is built using Linux features called
+    namespaces and cgroups.
+
+

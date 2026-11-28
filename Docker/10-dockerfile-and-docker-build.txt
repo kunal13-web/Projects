@@ -1,0 +1,47 @@
+==================================================================
+CHAPTER 10: DOCKERFILE AND DOCKER BUILD
+==================================================================
+
+Definitions:
+  Dockerfile   : A text file with step-by-step instructions to
+                 build a Docker image.
+  docker build : The command that reads a Dockerfile and creates
+                 an image from it.
+
+Flow:
+  Dockerfile --(docker build)--> Image --(docker run)--> Container
+
+Common Instructions:
+  FROM     -> base image to start from
+  WORKDIR  -> working folder inside the container
+  COPY     -> copy files from our system into the image
+  RUN      -> run a command while BUILDING the image (one time)
+  CMD      -> command that runs when the container STARTS
+  EXPOSE   -> documents which port the app uses (only a note)
+
+Example (serve our own web page with nginx):
+
+  Step 1: Create a folder and an HTML file
+      mkdir myapp
+      cd myapp
+      echo "<h1>Hello from my first Docker image</h1>" > index.html
+
+  Step 2: Create a file named "Dockerfile" with these 2 lines:
+      FROM nginx
+      COPY index.html /usr/share/nginx/html/index.html
+
+  Step 3: Build the image
+      docker build -t mywebsite .
+
+        -t mywebsite -> name (tag) of the image
+        .            -> Dockerfile is in the current folder
+
+  Step 4: Run a container from it
+      docker run -d -p 80:80 --name site mywebsite
+
+  Step 5: Open http://<public-ip> in the browser.
+
+Note: The file name must be exactly "Dockerfile" (capital D, no
+extension).
+
+

@@ -1,0 +1,34 @@
+==================================================================
+CHAPTER 11: COMMAND CHEAT SHEET
+==================================================================
+
+IMAGES
+  docker pull <image>        Download an image
+  docker images              List images
+  docker rmi <image>         Delete an image
+  docker build -t <name> .   Build an image from a Dockerfile
+
+CONTAINERS
+  docker run <image>                    Create and start a container
+  docker run -d <image>                 Run in the background
+  docker run -d --name <n> <image>      Run with a custom name
+  docker run -d -p 80:80 <image>        Run with port mapping
+  docker ps                             Running containers
+  docker ps -a                          All containers
+  docker stop <id/name>                 Stop a container
+  docker start <id/name>                Start a stopped container
+  docker rm <id/name>                   Delete a container
+  docker rm -f <id/name>                Force delete (even if running)
+  docker logs <id/name>                 See logs
+  docker exec -it <id/name> bash        Enter a container
+  docker container prune                Delete all stopped containers
+
+SYSTEM
+  sudo systemctl status docker          Check Docker service
+  sudo systemctl enable --now docker    Start Docker + auto-start
+  sudo usermod -aG docker $USER         Allow docker without sudo
+  newgrp docker                         Refresh group
+  whoami                                Show current user
+  docker --version                      Docker version
+
+

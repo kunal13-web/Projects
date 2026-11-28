@@ -1,0 +1,40 @@
+==================================================================
+CHAPTER 6: DOCKER REGISTRY AND PULLING IMAGES
+==================================================================
+
+6.1 Docker Registry
+-------------------
+A registry is like a warehouse in the cloud where a number of
+images are stored (Ubuntu, Python, MySQL, Nginx, etc.).
+
+  - Docker Hub is the default public registry.
+  - Other registries: AWS ECR, GitHub Container Registry, Google
+    Artifact Registry, Azure Container Registry.
+
+  PUSH = send our own image from our system to the registry.
+  PULL = take an image from the registry to our system (host).
+
+6.2 Example
+-----------
+Suppose we type "docker run hello-world" in the CLI.
+  1. The daemon searches for the hello-world image on our laptop.
+  2. If the image does not exist on our system, it goes to Docker
+     Hub (the registry) and pulls the image from the internet.
+  3. The daemon uses that image to create a container and prints
+     "Hello from Docker!" on the screen.
+
+6.3 Pulling Pre-built Images
+----------------------------
+  docker pull hello-world       (hello-world = name of the image)
+
+It downloads a new hello-world image.
+
+Important:
+  - Login is NOT required to pull public images.
+  - Login is required only for private images, for pushing images,
+    and to avoid Docker Hub pull limits.
+  - To login:
+        docker login -u <username>
+    then enter the password (or access token).
+
+

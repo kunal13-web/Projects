@@ -1,0 +1,33 @@
+==================================================================
+CHAPTER 4: DOCKER IMAGES
+==================================================================
+
+Definition:
+  A Docker image is a read-only package that has everything our
+  application needs to run, like code, tools and settings.
+
+Key Points:
+  - It is like a photo or blueprint.
+  - It cannot be run directly.
+  - It never changes once it is built (immutable).
+  - We can keep an image anywhere (for example in a registry).
+  - From a single image, any number of containers can be created.
+
+Flow:
+  Dockerfile  --(docker build)-->  Image  --(docker run)-->  Container
+  (instructions: code, tools, env, etc.)
+
+Image is created using a Dockerfile, which contains instructions.
+On the basis of these instructions an image is built, and many
+containers can be created from that image.
+
+It is not necessary to write a Dockerfile every time. We can also
+pull pre-built images (for example nginx, ubuntu, python).
+
+Extra Notes:
+  - Images have tags (versions). Example: nginx:latest,
+    ubuntu:22.04. If no tag is given, Docker uses "latest".
+  - An image is built in layers. Docker reuses layers, so builds
+    and downloads become faster.
+
+

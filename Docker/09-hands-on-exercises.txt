@@ -1,0 +1,84 @@
+==================================================================
+CHAPTER 9: HANDS-ON EXERCISES
+==================================================================
+
+EXERCISE 1: Short-lived container (hello-world)
+-----------------------------------------------
+Check pulled images:
+  docker images
+
+Create a container from the image:
+  docker run hello-world
+
+What happens in the background:
+  (i)   Docker client contacts the Docker daemon.
+  (ii)  Docker daemon pulls the hello-world image from Docker Hub.
+  (iii) Docker daemon creates a new container from that image,
+        which runs the executable.
+  (iv)  Docker daemon streams that output to the Docker client,
+        which sends it to the terminal.
+
+Result:
+  - The container runs, prints "Hello from Docker!" and exits.
+  - "docker ps" shows no running containers.
+  - To see all containers, even stopped ones:  docker ps -a
+  - If we run "docker run hello-world" multiple times, every run
+    creates a NEW container with a unique container ID.
+
+Run in the background:
+  docker run -d hello-world
+  (-d means detached: it detaches from the screen and runs in the
+  background)
+
+Stop a running container:
+  docker stop <container_id or name>
+
+Delete a container:
+  docker rm <container_id or name>
+
+Delete an image:
+  docker rmi hello-world
+  (Delete the containers made from it first, otherwise it fails.)
+
+
+EXERCISE 2: Long-running container (nginx)
+------------------------------------------
+Command:
+  docker run -d --name web nginx
+
+Explanation:
+  docker       -> call the docker program
+  run          -> create a new container from an image and start it
+  -d           -> detached (do not run in the terminal, run in
+                  the background)
+  --name web   -> the container name should be "web"
+  nginx        -> the image that has to be used
+
+Notes:
+  - If we do not provide --name, Docker gives a random name
+    (example: quirky_darwin).
+  - The container name must be unique.
+  - Nginx is a web server which serves (displays) websites.
+  - Docker first searches for the nginx image on the system. If it
+    is not available, it pulls it from Docker Hub.
+  - Nginx keeps running (it waits for requests), so the container
+    stays "Up". hello-world exits because its job finishes.
+
+Access nginx from a browser (port mapping):
+  docker run -d -p 80:80 --name web nginx
+
+  -p 80:80  ->  -p <host_port>:<container_port>
+  Open  http://<public-ip>  in a browser.
+  On AWS, add an inbound rule in the Security Group:
+  Type HTTP, Port 80, Source 0.0.0.0/0.
+  (Use http://, not https://.)
+
+Useful follow-up commands:
+  docker ps               -> running containers
+  docker logs web         -> see container output
+  docker stop web         -> stop the container
+  docker start web        -> start a stopped container
+  docker rm web           -> delete the container
+  docker exec -it web bash-> open a shell inside the container
+
+

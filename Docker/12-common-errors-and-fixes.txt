@@ -1,0 +1,20 @@
+==================================================================
+CHAPTER 12: COMMON ERRORS AND FIXES
+==================================================================
+
+| Error                                       | Fix                                              |
+|---------------------------------------------|--------------------------------------------------|
+| permission denied ... docker.sock           | Add user to docker group (Chapter 8)             |
+| Conflict. container name already in use     | docker rm <name> or use a different name         |
+| port is already allocated                   | Another container uses that port; stop/remove it |
+| image is being used by a container          | Remove the container first, then run docker rmi  |
+| Connection timed out (SSH/browser)          | Open port 22 (SSH) or 80 (HTTP) in Security Group|
+| UNPROTECTED PRIVATE KEY FILE                | Fix pem permission with icacls (Chapter 7)       |
+| failed to read dockerfile                   | File must be named "Dockerfile", correct folder  |
+| docker build requires exactly 1 argument    | Missing "." at the end of the build command      |
+
+Tip: Up arrow shows previous commands. "history" shows all of them.
+
+##################################################################
+                          END OF NOTES
+##################################################################

@@ -1,0 +1,53 @@
+==================================================================
+CHAPTER 8: VERIFY DOCKER AND FIX PERMISSION ERROR
+==================================================================
+
+8.1 Check that Docker is running
+--------------------------------
+  sudo systemctl status docker
+
+  - Output highlighted in green shows "active (running)", which
+    means the Docker Application Container Engine is running.
+  - In the CGroup section we can see that docker.service is
+    running and the dockerd (daemon) process is running inside it.
+    (containerd also runs as a separate service that dockerd uses.)
+  - Press "q" to come out of this screen.
+
+8.2 Permission Denied Error
+---------------------------
+"docker ps" is a command to view containers. When we run Docker
+commands for the first time, we may get:
+
+  permission denied while trying to connect to the Docker API at
+  unix:///var/run/docker.sock
+
+Reason: the user "ubuntu" is not in the "docker" group, so it has
+no permission to talk to the Docker daemon.
+
+Fix:
+  Step 1: Check the current user
+            whoami          (output: ubuntu)
+
+  Step 2: Add the user to the docker group
+            sudo usermod -aG docker $USER
+
+            usermod   -> modify a user
+            -a        -> append (do not remove from other groups)
+            -G        -> groups
+            docker    -> group name
+            $USER     -> current logged-in user
+
+  Step 3: Refresh the group
+            newgrp docker
+
+  Step 4: Test
+            docker ps
+          Now it works WITHOUT sudo.
+
+Extra Notes:
+  - newgrp opens a new shell inside the old shell. Type "exit"
+    twice to close the session.
+  - Another way: logout and login again, the group will apply.
+  - Until this is fixed, "sudo docker ..." works.
+
+
